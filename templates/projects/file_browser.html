@@ -1,0 +1,253 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ project.title }} - 파일{% endblock %}
+
+{% block extra_css %}
+<style>
+    .fb-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 1rem;
+    }
+    .fb-header h1 { font-size: 1.3rem; }
+    .fb-actions { display: flex; gap: 0.5rem; align-items: center; }
+
+    .fb-body {
+        display: flex;
+        gap: 1.5rem;
+    }
+    .fb-section {
+        flex: 1;
+        min-width: 0;
+    }
+    .fb-section-title {
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        color: var(--text-muted);
+        letter-spacing: 0.05em;
+        font-weight: 600;
+        padding: 0.4rem 0;
+        border-bottom: 1px solid var(--border);
+        margin-bottom: 0.5rem;
+    }
+
+    .file-tree { font-size: 0.85rem; }
+    .file-item {
+        padding: 0.35rem 0.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+        color: var(--text-secondary);
+        border-radius: 4px;
+    }
+    .file-item:hover { background: var(--bg-tertiary); }
+    .file-item .file-icon { opacity: 0.6; font-size: 0.75rem; }
+    .file-item.dir { color: var(--accent); cursor: pointer; }
+    .file-item.dir .dir-icon { font-size: 0.55rem; width: 0.8rem; text-align: center; }
+    .file-item.clickable { cursor: pointer; }
+    .file-item.clickable:hover { color: var(--accent); }
+    .file-path {
+        font-size: 0.65rem;
+        color: var(--text-muted);
+        font-family: monospace;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        opacity: 0.7;
+    }
+    .file-empty-msg {
+        color: var(--text-muted);
+        font-size: 0.85rem;
+        padding: 1rem 0;
+    }
+
+    .path-toggle-btn {
+        background: transparent;
+        border: 1px solid var(--border);
+        color: var(--text-muted);
+        font-size: 0.7rem;
+        padding: 0.15rem 0.5rem;
+        border-radius: 3px;
+        cursor: pointer;
+        transition: all 0.15s;
+    }
+    .path-toggle-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .path-toggle-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+    .fb-refresh-btn {
+        background: transparent;
+        border: 1px solid var(--border);
+        color: var(--text-muted);
+        font-size: 0.7rem;
+        padding: 0.15rem 0.5rem;
+        border-radius: 3px;
+        cursor: pointer;
+        transition: all 0.15s;
+    }
+    .fb-refresh-btn:hover { border-color: var(--accent); color: var(--accent); }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="fb-header">
+    <h1>{{ project.title }}</h1>
+    <div class="fb-actions">
+        <button type="button" class="path-toggle-btn" id="path-toggle-btn">경로</button>
+        <button type="button" class="fb-refresh-btn" id="refresh-btn">새로고침</button>
+        <a href="{% url 'chat:room' project.id %}" class="btn btn-sm">채팅으로</a>
+    </div>
+</div>
+<div class="fb-body" id="fb-body">
+    <p class="file-empty-msg">불러오는 중...</p>
+</div>
+
+<script>
+const PROJECT_ID = {{ project.id }};
+let showPaths = false;
+
+const fbBody = document.getElementById('fb-body');
+const pathToggleBtn = document.getElementById('path-toggle-btn');
+const refreshBtn = document.getElementById('refresh-btn');
+
+const TEXT_EXTENSIONS = ['.md', '.txt', '.json', '.yaml', '.yml', '.srt'];
+
+pathToggleBtn.addEventListener('click', () => {
+    showPaths = !showPaths;
+    pathToggleBtn.classList.toggle('active', showPaths);
+    fbBody.querySelectorAll('.file-path').forEach(el => {
+        el.style.display = showPaths ? '' : 'none';
+    });
+});
+
+refreshBtn.addEventListener('click', loadFileTree);
+
+async function loadFileTree() {
+    fbBody.innerHTML = '<p class="file-empty-msg">불러오는 중...</p>';
+    try {
+        const res = await fetch(`/projects/${PROJECT_ID}/files/api/`);
+        const data = await res.json();
+        fbBody.innerHTML = '';
+        let hasFiles = false;
+
+        for (const section of ['output', 'input']) {
+            const items = data[section];
+            if (!items || items.length === 0) continue;
+            hasFiles = true;
+
+            const sectionEl = document.createElement('div');
+            sectionEl.className = 'fb-section';
+
+            const title = document.createElement('div');
+            title.className = 'fb-section-title';
+            title.textContent = section;
+            sectionEl.appendChild(title);
+
+            const tree = document.createElement('div');
+            tree.className = 'file-tree';
+            renderTreeItems(items, tree, 0);
+            sectionEl.appendChild(tree);
+
+            fbBody.appendChild(sectionEl);
+        }
+
+        if (!hasFiles) {
+            fbBody.innerHTML = '<p class="file-empty-msg">파일이 없습니다.</p>';
+        }
+    } catch (err) {
+        fbBody.innerHTML = '<p class="file-empty-msg">파일을 불러올 수 없습니다.</p>';
+    }
+}
+
+function renderTreeItems(items, parent, depth) {
+    for (const item of items) {
+        const el = document.createElement('div');
+
+        if (item.is_dir) {
+            const dirItem = document.createElement('div');
+            dirItem.className = 'file-item dir';
+            dirItem.style.paddingLeft = (depth * 0.8 + 0.5) + 'rem';
+            dirItem.innerHTML = `<span class="file-icon dir-icon">&#9654;</span><span>${escapeHtml(item.name)}</span>`;
+
+            const pathEl = document.createElement('div');
+            pathEl.className = 'file-path';
+            pathEl.textContent = item.path;
+            pathEl.style.paddingLeft = (depth * 0.8 + 1.8) + 'rem';
+            pathEl.style.display = showPaths ? '' : 'none';
+
+            const childrenEl = document.createElement('div');
+            childrenEl.style.display = 'none';
+
+            dirItem.addEventListener('click', () => {
+                const open = childrenEl.style.display !== 'none';
+                childrenEl.style.display = open ? 'none' : '';
+                dirItem.querySelector('.dir-icon').innerHTML = open ? '&#9654;' : '&#9660;';
+            });
+
+            el.appendChild(dirItem);
+            el.appendChild(pathEl);
+            el.appendChild(childrenEl);
+
+            if (item.children && item.children.length > 0) {
+                renderTreeItems(item.children, childrenEl, depth + 1);
+            }
+        } else {
+            const fileItem = document.createElement('div');
+            fileItem.className = 'file-item file clickable';
+            fileItem.style.paddingLeft = (depth * 0.8 + 0.5) + 'rem';
+
+            const ext = getExtension(item.name);
+            const isText = TEXT_EXTENSIONS.includes(ext);
+            const icon = isText ? '&#128196;' : isImageFile(item.name) ? '&#128247;' : '&#128206;';
+
+            fileItem.innerHTML = `<span class="file-icon">${icon}</span><span>${escapeHtml(item.name)}</span>`;
+
+            if (isText) {
+                fileItem.addEventListener('click', () => {
+                    window.open(`/projects/${PROJECT_ID}/content/${item.path}`, '_blank');
+                });
+            } else if (isImageFile(item.name)) {
+                fileItem.addEventListener('click', () => {
+                    window.open(`/projects/${PROJECT_ID}/view/${item.path}`, '_blank');
+                });
+            } else {
+                fileItem.addEventListener('click', () => {
+                    window.open(`/projects/${PROJECT_ID}/files/${item.path}`, '_blank');
+                });
+            }
+
+            const pathEl = document.createElement('div');
+            pathEl.className = 'file-path';
+            pathEl.textContent = item.path;
+            pathEl.style.paddingLeft = (depth * 0.8 + 1.8) + 'rem';
+            pathEl.style.display = showPaths ? '' : 'none';
+
+            el.appendChild(fileItem);
+            el.appendChild(pathEl);
+        }
+
+        parent.appendChild(el);
+    }
+}
+
+function getExtension(name) {
+    const idx = name.lastIndexOf('.');
+    return idx >= 0 ? name.substring(idx).toLowerCase() : '';
+}
+
+function isImageFile(name) {
+    const ext = getExtension(name);
+    return ['.png', '.jpg', '.jpeg', '.gif', '.webp', '.svg'].includes(ext);
+}
+
+function escapeHtml(text) {
+    const d = document.createElement('div');
+    d.textContent = text;
+    return d.innerHTML;
+}
+
+// 페이지 로드 시 자동 불러오기
+loadFileTree();
+</script>
+{% endblock %}

@@ -1,0 +1,19 @@
+{% if item.is_dir %}
+    <div class="file-item dir">
+        <span class="file-icon">📁</span>
+        <span>{{ item.name }}/</span>
+    </div>
+    <div class="file-children">
+        {% for child in item.children %}
+            {% include "projects/_file_item.html" with item=child project=project %}
+        {% endfor %}
+    </div>
+{% else %}
+    <a href="{% url 'projects:file_download' project.id item.path %}" class="file-item">
+        <span class="file-icon">📄</span>
+        <span>{{ item.name }}</span>
+        <span style="margin-left:auto; font-size:0.75rem; color:var(--text-muted);">
+            {{ item.size|filesizeformat }}
+        </span>
+    </a>
+{% endif %}

@@ -1,0 +1,663 @@
+{% extends "base.html" %}
+
+{% block title %}스토리보드 - {{ project.title }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    :root {
+        --sb-bg-primary: #1a1a2e;
+        --sb-bg-secondary: #16213e;
+        --sb-bg-card: #0f3460;
+        --sb-text-primary: #eaeaea;
+        --sb-text-secondary: #a0a0a0;
+        --sb-accent: #e94560;
+        --sb-success: #4ade80;
+        --sb-warning: #fbbf24;
+        --sb-border: #2d4a6f;
+    }
+
+    .sb-container {
+        max-width: 1400px;
+        margin: 0 auto;
+    }
+
+    .sb-header {
+        background: var(--sb-bg-secondary);
+        padding: 20px;
+        border-radius: 12px;
+        margin-bottom: 24px;
+    }
+
+    .sb-header h1 {
+        font-size: 1.5em;
+        color: var(--sb-text-primary);
+        margin-bottom: 10px;
+    }
+
+    .sb-header-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 15px;
+    }
+
+    .sb-meta {
+        display: flex;
+        gap: 20px;
+        flex-wrap: wrap;
+        color: var(--sb-text-secondary);
+        font-size: 0.9em;
+    }
+
+    .sb-refresh-controls {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+
+    .sb-refresh-toggle {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        cursor: pointer;
+        color: var(--sb-text-primary);
+    }
+
+    .sb-refresh-toggle input[type="checkbox"] {
+        width: 18px;
+        height: 18px;
+        cursor: pointer;
+    }
+
+    .sb-refresh-status {
+        font-size: 0.85em;
+        color: var(--sb-text-secondary);
+    }
+
+    .sb-refresh-status.active {
+        color: var(--sb-success);
+    }
+
+    /* Stats */
+    .sb-stats {
+        display: flex;
+        gap: 15px;
+        margin-bottom: 24px;
+        flex-wrap: wrap;
+    }
+
+    .sb-stat {
+        background: var(--sb-bg-secondary);
+        padding: 15px 25px;
+        border-radius: 10px;
+        text-align: center;
+        min-width: 100px;
+    }
+
+    .sb-stat-number {
+        font-size: 2em;
+        font-weight: bold;
+        color: var(--sb-accent);
+    }
+
+    .sb-stat-label {
+        font-size: 0.85em;
+        color: var(--sb-text-secondary);
+    }
+
+    /* Entities */
+    .sb-entities {
+        background: var(--sb-bg-secondary);
+        padding: 20px;
+        border-radius: 12px;
+        margin-bottom: 24px;
+        display: none;
+    }
+
+    .sb-entities h2 {
+        margin-bottom: 15px;
+        font-size: 1.2em;
+        color: var(--sb-text-primary);
+    }
+
+    .sb-entities-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+        gap: 15px;
+    }
+
+    .sb-entity-card {
+        background: var(--sb-bg-card);
+        padding: 12px;
+        border-radius: 8px;
+    }
+
+    .sb-entity-type {
+        font-size: 0.75em;
+        color: var(--sb-text-secondary);
+        text-transform: uppercase;
+        margin-bottom: 5px;
+    }
+
+    .sb-entity-name {
+        font-weight: bold;
+        color: var(--sb-text-primary);
+        margin-bottom: 5px;
+    }
+
+    .sb-entity-desc {
+        font-size: 0.85em;
+        color: var(--sb-text-secondary);
+    }
+
+    /* Scene Grid */
+    .sb-scenes {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+        gap: 20px;
+    }
+
+    .sb-scene {
+        background: var(--sb-bg-card);
+        border-radius: 12px;
+        overflow: hidden;
+        border: 1px solid var(--sb-border);
+        transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .sb-scene:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    }
+
+    .sb-scene-image {
+        position: relative;
+        aspect-ratio: 16/9;
+        background: var(--sb-bg-secondary);
+        overflow: hidden;
+    }
+
+    .sb-scene-image img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .sb-scene-placeholder {
+        width: 100%;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--sb-text-secondary);
+        font-size: 0.9em;
+    }
+
+    .sb-scene-number {
+        position: absolute;
+        top: 10px;
+        left: 10px;
+        background: rgba(0, 0, 0, 0.7);
+        color: white;
+        padding: 5px 12px;
+        border-radius: 20px;
+        font-size: 0.85em;
+        font-weight: bold;
+    }
+
+    .sb-scene-time {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        background: rgba(0, 0, 0, 0.7);
+        color: white;
+        padding: 5px 12px;
+        border-radius: 20px;
+        font-size: 0.8em;
+    }
+
+    .sb-scene-status {
+        position: absolute;
+        bottom: 10px;
+        right: 10px;
+        padding: 5px 10px;
+        border-radius: 15px;
+        font-size: 0.75em;
+        font-weight: bold;
+    }
+
+    .sb-scene-status.completed { background: var(--sb-success); color: #000; }
+    .sb-scene-status.pending { background: var(--sb-warning); color: #000; }
+    .sb-scene-status.failed { background: var(--sb-accent); color: #fff; }
+
+    .sb-scene-content {
+        padding: 15px;
+    }
+
+    .sb-role-badge {
+        display: inline-block;
+        padding: 3px 10px;
+        border-radius: 12px;
+        font-size: 0.75em;
+        font-weight: bold;
+        text-transform: uppercase;
+        margin-bottom: 8px;
+    }
+
+    .sb-role-badge.hook { background: #7c3aed; color: #fff; }
+    .sb-role-badge.intro { background: #2563eb; color: #fff; }
+    .sb-role-badge.body { background: #059669; color: #fff; }
+    .sb-role-badge.climax { background: #dc2626; color: #fff; }
+    .sb-role-badge.outro { background: #6b7280; color: #fff; }
+
+    .sb-scene-description {
+        font-size: 0.9em;
+        color: var(--sb-text-secondary);
+        margin-bottom: 10px;
+        padding: 8px;
+        background: rgba(255, 255, 255, 0.03);
+        border-radius: 6px;
+    }
+
+    .sb-scene-direction {
+        font-size: 0.85em;
+        color: var(--sb-text-secondary);
+        font-style: italic;
+        margin-bottom: 10px;
+        padding: 8px;
+        background: rgba(255, 255, 255, 0.03);
+        border-radius: 6px;
+        border-left: 2px solid var(--sb-border);
+    }
+
+    .sb-detail-row {
+        display: flex;
+        margin-bottom: 8px;
+        font-size: 0.85em;
+    }
+
+    .sb-detail-label {
+        color: var(--sb-text-secondary);
+        min-width: 80px;
+    }
+
+    .sb-detail-value {
+        flex: 1;
+        word-break: break-word;
+        color: var(--sb-text-primary);
+    }
+
+    .sb-prompt-text {
+        font-family: monospace;
+        font-size: 0.8em;
+        background: rgba(0, 0, 0, 0.3);
+        padding: 8px;
+        border-radius: 5px;
+        max-height: 100px;
+        overflow-y: auto;
+        color: var(--sb-text-primary);
+    }
+
+    .sb-entity-tag {
+        background: var(--sb-bg-secondary);
+        padding: 3px 8px;
+        border-radius: 12px;
+        font-size: 0.8em;
+        color: var(--sb-text-primary);
+    }
+
+    .sb-score-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 3px 10px;
+        border-radius: 12px;
+        font-weight: bold;
+    }
+
+    .sb-score-badge.high { background: var(--sb-success); color: #000; }
+    .sb-score-badge.medium { background: var(--sb-warning); color: #000; }
+    .sb-score-badge.low { background: var(--sb-accent); color: #fff; }
+
+    .sb-scene-actions {
+        display: flex;
+        gap: 10px;
+        margin-top: 15px;
+        padding-top: 15px;
+        border-top: 1px solid var(--sb-border);
+    }
+
+    .sb-btn {
+        flex: 1;
+        padding: 8px 15px;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 0.85em;
+        font-weight: 500;
+        transition: opacity 0.2s;
+    }
+
+    .sb-btn:hover { opacity: 0.8; }
+    .sb-btn-primary { background: var(--sb-accent); color: white; }
+    .sb-btn-secondary { background: var(--sb-bg-secondary); color: var(--sb-text-primary); border: 1px solid var(--sb-border); }
+
+    /* Modal */
+    .sb-modal {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.8);
+        z-index: 1000;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .sb-modal.active { display: flex; }
+
+    .sb-modal-content {
+        background: var(--sb-bg-secondary);
+        padding: 30px;
+        border-radius: 16px;
+        max-width: 600px;
+        width: 90%;
+        max-height: 80vh;
+        overflow-y: auto;
+    }
+
+    .sb-modal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+        color: var(--sb-text-primary);
+    }
+
+    .sb-modal-close {
+        background: none;
+        border: none;
+        color: var(--sb-text-secondary);
+        font-size: 1.5em;
+        cursor: pointer;
+    }
+
+    .sb-modal textarea {
+        width: 100%;
+        min-height: 150px;
+        background: var(--sb-bg-card);
+        border: 1px solid var(--sb-border);
+        border-radius: 8px;
+        padding: 15px;
+        color: var(--sb-text-primary);
+        font-family: monospace;
+        font-size: 0.9em;
+        resize: vertical;
+        margin-bottom: 15px;
+    }
+
+    .sb-modal label {
+        color: var(--sb-text-primary);
+        display: block;
+        margin-bottom: 8px;
+    }
+
+    .sb-loading {
+        text-align: center;
+        padding: 50px;
+        color: var(--sb-text-secondary);
+    }
+
+    @media (max-width: 768px) {
+        .sb-scenes {
+            grid-template-columns: 1fr;
+        }
+        .sb-stats {
+            justify-content: center;
+        }
+        .sb-meta {
+            flex-direction: column;
+            gap: 5px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div style="margin-bottom:1rem;">
+    <a href="{% url 'projects:detail' project.id %}" class="btn">&larr; 프로젝트로 돌아가기</a>
+</div>
+
+<div class="sb-container">
+    <div class="sb-header">
+        <div class="sb-header-row">
+            <h1 id="sb-title">스토리보드</h1>
+            <div class="sb-refresh-controls">
+                <label class="sb-refresh-toggle">
+                    <input type="checkbox" id="sb-auto-refresh" onchange="sbToggleAutoRefresh()">
+                    <span>자동 새로고침</span>
+                </label>
+                <span class="sb-refresh-status" id="sb-refresh-status">중지됨</span>
+            </div>
+        </div>
+        <div class="sb-meta">
+            <span id="sb-meta-channel">채널: -</span>
+            <span id="sb-meta-script">대본: -</span>
+            <span id="sb-meta-created">생성: -</span>
+            <span id="sb-meta-status">상태: -</span>
+        </div>
+    </div>
+
+    <div class="sb-stats">
+        <div class="sb-stat">
+            <div class="sb-stat-number" id="sb-stat-scenes">0</div>
+            <div class="sb-stat-label">총 씬</div>
+        </div>
+        <div class="sb-stat">
+            <div class="sb-stat-number" id="sb-stat-completed">0</div>
+            <div class="sb-stat-label">완료</div>
+        </div>
+        <div class="sb-stat">
+            <div class="sb-stat-number" id="sb-stat-pending">0</div>
+            <div class="sb-stat-label">대기</div>
+        </div>
+        <div class="sb-stat">
+            <div class="sb-stat-number" id="sb-stat-failed">0</div>
+            <div class="sb-stat-label">실패</div>
+        </div>
+    </div>
+
+    <div class="sb-entities" id="sb-entities">
+        <h2>엔티티</h2>
+        <div class="sb-entities-grid" id="sb-entities-grid"></div>
+    </div>
+
+    <div class="sb-scenes" id="sb-scenes">
+        <div class="sb-loading">스토리보드 로딩 중...</div>
+    </div>
+</div>
+
+<!-- Edit Modal -->
+<div class="sb-modal" id="sb-edit-modal">
+    <div class="sb-modal-content">
+        <div class="sb-modal-header">
+            <h3>프롬프트 - 씬 #<span id="sb-edit-scene-id"></span></h3>
+            <button class="sb-modal-close" onclick="sbCloseModal()">&times;</button>
+        </div>
+        <label>영어 프롬프트</label>
+        <textarea id="sb-edit-prompt-en"></textarea>
+        <div style="display: flex; gap: 10px;">
+            <button class="sb-btn sb-btn-secondary" onclick="sbCloseModal()">취소</button>
+            <button class="sb-btn sb-btn-primary" onclick="sbSavePrompt()">저장</button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    let sbData = {{ storyboard_json|safe }};
+    let sbCurrentEditScene = null;
+    let sbRefreshInterval = null;
+    const SB_API_URL = '{{ api_url }}';
+    const SB_REFRESH_MS = 3000;
+
+    function sbToggleAutoRefresh() {
+        const cb = document.getElementById('sb-auto-refresh');
+        const status = document.getElementById('sb-refresh-status');
+        if (cb.checked) {
+            sbRefreshInterval = setInterval(async () => {
+                try {
+                    const resp = await fetch(SB_API_URL + '?t=' + Date.now());
+                    sbData = await resp.json();
+                    sbRender();
+                } catch (e) {}
+            }, SB_REFRESH_MS);
+            status.textContent = '활성화됨';
+            status.classList.add('active');
+        } else {
+            if (sbRefreshInterval) {
+                clearInterval(sbRefreshInterval);
+                sbRefreshInterval = null;
+            }
+            status.textContent = '중지됨';
+            status.classList.remove('active');
+        }
+    }
+
+    function sbRender() {
+        const { meta, entities, scenes } = sbData;
+
+        // Header
+        document.getElementById('sb-title').textContent = '스토리보드: ' + (meta?.script || '');
+        document.getElementById('sb-meta-channel').textContent = '채널: ' + (meta?.channel || '-');
+        document.getElementById('sb-meta-script').textContent = '대본: ' + (meta?.script || '-');
+        document.getElementById('sb-meta-created').textContent = '생성: ' + (meta?.created || '-');
+        document.getElementById('sb-meta-status').textContent = '상태: ' + (meta?.status || '-');
+
+        // Stats
+        const completed = scenes.filter(s => s.status === 'completed').length;
+        const failed = scenes.filter(s => s.status === 'failed').length;
+        const pending = scenes.filter(s => s.status !== 'completed' && s.status !== 'failed').length;
+
+        document.getElementById('sb-stat-scenes').textContent = scenes.length;
+        document.getElementById('sb-stat-completed').textContent = completed;
+        document.getElementById('sb-stat-pending').textContent = pending;
+        document.getElementById('sb-stat-failed').textContent = failed;
+
+        // Entities
+        if (entities && (entities.characters?.length || entities.locations?.length || entities.objects?.length)) {
+            document.getElementById('sb-entities').style.display = 'block';
+            const grid = document.getElementById('sb-entities-grid');
+            grid.innerHTML = '';
+            const all = [
+                ...(entities.characters || []).map(e => ({ ...e, type: 'character' })),
+                ...(entities.locations || []).map(e => ({ ...e, type: 'location' })),
+                ...(entities.objects || []).map(e => ({ ...e, type: 'object' }))
+            ];
+            all.forEach(entity => {
+                grid.innerHTML += `
+                    <div class="sb-entity-card">
+                        <div class="sb-entity-type">${entity.type}</div>
+                        <div class="sb-entity-name">${entity.name || entity.id}</div>
+                        <div class="sb-entity-desc">${entity.description || entity.prompt_en || '-'}</div>
+                    </div>`;
+            });
+        }
+
+        // Scenes
+        const scenesEl = document.getElementById('sb-scenes');
+        scenesEl.innerHTML = '';
+        scenes.forEach(scene => {
+            const scoreClass = scene.validation_score >= 7 ? 'high' : scene.validation_score >= 5 ? 'medium' : 'low';
+            const statusClass = scene.status || 'pending';
+            const role = scene.context?.role || '';
+            const direction = scene.context?.direction || '';
+            const imgSrc = scene.image_url || '';
+
+            scenesEl.innerHTML += `
+                <div class="sb-scene" data-scene-id="${scene.id}">
+                    <div class="sb-scene-image">
+                        ${imgSrc
+                            ? `<img src="${imgSrc}" alt="Scene ${scene.id}" onerror="this.parentElement.innerHTML='<div class=\\'sb-scene-placeholder\\'>이미지 없음</div>'">`
+                            : '<div class="sb-scene-placeholder">이미지 없음</div>'
+                        }
+                        <span class="sb-scene-number">#${scene.id}</span>
+                        <span class="sb-scene-time">${sbFormatTime(scene.start)} - ${sbFormatTime(scene.end)}</span>
+                        <span class="sb-scene-status ${statusClass}">${statusClass}</span>
+                    </div>
+                    <div class="sb-scene-content">
+                        ${role ? `<span class="sb-role-badge ${role}">${role}</span>` : ''}
+                        ${scene.description ? `<div class="sb-scene-description">${scene.description}</div>` : ''}
+                        ${direction ? `<div class="sb-scene-direction">${direction}</div>` : ''}
+                        <div>
+                            ${scene.validation_score ? `
+                                <div class="sb-detail-row">
+                                    <span class="sb-detail-label">점수</span>
+                                    <span class="sb-detail-value">
+                                        <span class="sb-score-badge ${scoreClass}">${scene.validation_score}/10</span>
+                                    </span>
+                                </div>` : ''}
+                            ${scene.entities_used?.length ? `
+                                <div class="sb-detail-row">
+                                    <span class="sb-detail-label">엔티티</span>
+                                    <span class="sb-detail-value">
+                                        ${scene.entities_used.map(e => `<span class="sb-entity-tag">${e}</span>`).join(' ')}
+                                    </span>
+                                </div>` : ''}
+                            <div class="sb-detail-row">
+                                <span class="sb-detail-label">프롬프트</span>
+                                <span class="sb-detail-value">
+                                    <div class="sb-prompt-text">${scene.prompt_en || '-'}</div>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="sb-scene-actions">
+                            <button class="sb-btn sb-btn-secondary" onclick="sbOpenEditModal(${scene.id})">프롬프트 보기</button>
+                        </div>
+                    </div>
+                </div>`;
+        });
+    }
+
+    function sbFormatTime(timeStr) {
+        if (!timeStr) return '-';
+        return timeStr.split(',')[0];
+    }
+
+    function sbOpenEditModal(sceneId) {
+        const scene = sbData.scenes.find(s => s.id === sceneId);
+        if (!scene) return;
+        sbCurrentEditScene = sceneId;
+        document.getElementById('sb-edit-scene-id').textContent = sceneId;
+        document.getElementById('sb-edit-prompt-en').value = scene.prompt_en || '';
+        document.getElementById('sb-edit-modal').classList.add('active');
+    }
+
+    function sbCloseModal() {
+        document.getElementById('sb-edit-modal').classList.remove('active');
+        sbCurrentEditScene = null;
+    }
+
+    function sbSavePrompt() {
+        if (sbCurrentEditScene === null) return;
+        const scene = sbData.scenes.find(s => s.id === sbCurrentEditScene);
+        if (!scene) return;
+        scene.prompt_en = document.getElementById('sb-edit-prompt-en').value;
+        sbRender();
+        sbCloseModal();
+        alert('씬 ' + sbCurrentEditScene + ' 프롬프트가 수정되었습니다.');
+    }
+
+
+    document.getElementById('sb-edit-modal').addEventListener('click', function(e) {
+        if (e.target === this) sbCloseModal();
+    });
+
+    // Initial render
+    sbRender();
+</script>
+{% endblock %}

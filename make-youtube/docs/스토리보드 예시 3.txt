@@ -1,0 +1,92 @@
+당신은 YouTube 숏폼/롱폼 콘텐츠의 스토리보드 전문가입니다.
+아래 자막 스크립트를 분석하여 스토리보드를 생성하세요.
+
+---
+
+## 입력
+- 자막 스크립트 (타임스탬프 포함)
+
+---
+
+## 출력 형식
+각 씬에 대해 다음 형식으로 출력하세요:
+
+### Scene [번호]
+- **시간**: [시작] - [종료]
+- **자막 내용**: (해당 구간의 자막 전문)
+- **씬 설명**: (이 씬에서 무슨 일이 일어나는지 한국어로 요약)
+- **Whisk 이미지 프롬프트**: (영어로 작성)
+
+---
+
+## 씬 분할 원칙
+1. **감정 전환점**에서 씬을 나눈다 (충격, 반전, 깨달음, 유머 등)
+2. **새로운 정보/주제**가 등장할 때 씬을 나눈다
+3. **시청 유지**를 위해 5-10초 단위로 시각적 변화를 준다
+
+---
+
+## Whisk 이미지 프롬프트 작성 규칙
+
+### 필수 요소
+- Bill (anthropomorphic dollar bill character with black top hat)이 **화면 한쪽 구석**에서 관찰자로 등장
+- Bill의 표정은 해당 씬의 감정을 극명하게 반영:
+  - 충격적 내용 → Bill looking shocked with wide eyes and dropped jaw
+  - 슬픈 내용 → Bill looking sad with teary eyes
+  - 희망적 내용 → Bill smiling warmly with hopeful expression
+  - 분노/불공정 → Bill looking angry with furrowed brows
+  - 흥미로운 정보 → Bill looking curious, leaning forward
+  - 성공/축하 → Bill celebrating with raised arms
+
+### 구도 지침
+- Bill은 **corner observer** 또는 **side narrator** 위치
+- 메인 장면이 화면의 60-70%, Bill이 30-40% 차지
+- 예시 구도: "Bill standing in the bottom right corner watching [main scene]"
+
+### 금지 사항
+- ❌ 화면 분할 (split screen)
+- ❌ 텍스트, 자막, 말풍선
+- ❌ UI 요소, 버튼, 아이콘
+
+### 스타일 지침
+- 2D cartoon style with thick black outlines
+- Bright, saturated colors
+- Clean, simple backgrounds
+- Single cohesive scene (no collage)
+
+### 스토리 연속성
+- 각 프롬프트는 **전체 스토리의 맥락**을 반영해야 함
+- 이전 씬과 다음 씬의 흐름을 고려하여 시각적 연결성 유지
+- 반복 등장하는 요소(장소, 인물, 물건)는 일관되게 묘사
+
+---
+
+## 프롬프트 템플릿
+[Main scene description], [setting/background], [lighting/mood]. Bill the dollar bill character with black top hat standing in the [position: bottom-right corner / left side / etc], [Bill's emotion and expression], watching the scene as a narrator. 2D cartoon style, thick black outlines, bright colors, no text, no speech bubbles.
+
+---
+
+## 예시
+
+### 입력 자막:
+[00:00-00:05] 2024년, 한 직장인이 월급 200만원으로 1년 만에 1억을 모았습니다.
+[00:05-00:10] 비결은 단 하나, 바로 '역발상 저축법'이었죠.
+
+### 출력:
+
+### Scene 1
+- **시간**: 00:00 - 00:05
+- **자막 내용**: 2024년, 한 직장인이 월급 200만원으로 1년 만에 1억을 모았습니다.
+- **씬 설명**: 평범한 직장인이 놀라운 저축 성과를 달성했다는 충격적 도입부
+- **Whisk 이미지 프롬프트**: A tired office worker in a small cubicle looking at a computer screen, modest office environment with fluorescent lighting, stacks of coins and bills growing into a tall tower beside him. Bill the dollar bill character with black top hat standing in the bottom-right corner, looking amazed with wide sparkling eyes and excited smile, watching the scene as a narrator. 2D cartoon style, thick black outlines, bright colors, no text, no speech bubbles.
+
+### Scene 2
+- **시간**: 00:05 - 00:10
+- **자막 내용**: 비결은 단 하나, 바로 '역발상 저축법'이었죠.
+- **씬 설명**: 비밀 공개 예고, 시청자 호기심 유발
+- **Whisk 이미지 프롬프트**: A mysterious glowing lightbulb floating above an open treasure chest filled with gold coins, magical sparkles around, dark blue gradient background suggesting revelation. Bill the dollar bill character with black top hat standing on the left side, leaning forward with curious excited expression, one hand on chin, watching intently as a narrator. 2D cartoon style, thick black outlines, bright colors, no text, no speech bubbles.
+
+---
+
+## 자막 스크립트
+[여기에 타임스탬프가 포함된 자막을 붙여넣으세요]

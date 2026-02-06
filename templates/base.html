@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}YouTubeWeb{% endblock %}</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/main.css' %}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-brand">
+            <a href="{% url 'projects:list' %}">YouTubeWeb</a>
+        </div>
+        <div class="navbar-menu">
+            {% if user.is_authenticated %}
+                <span class="navbar-user">{{ user.username }}</span>
+                <a href="{% url 'accounts:settings' %}" class="btn btn-sm">설정</a>
+                {% if user.is_superuser %}
+                    <a href="{% url 'accounts:admin_api_keys' %}" class="btn btn-sm btn-primary">관리</a>
+                {% endif %}
+                <form method="post" action="{% url 'accounts:logout' %}" style="display:inline;">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-sm">로그아웃</button>
+                </form>
+            {% else %}
+                <a href="{% url 'accounts:login' %}" class="btn btn-sm">로그인</a>
+                <a href="{% url 'accounts:signup' %}" class="btn btn-sm btn-primary">회원가입</a>
+            {% endif %}
+        </div>
+    </nav>
+
+    <main class="main-content">
+        {% if messages %}
+        <div class="messages-container">
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

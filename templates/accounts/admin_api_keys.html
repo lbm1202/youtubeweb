@@ -1,0 +1,167 @@
+{% extends "base.html" %}
+
+{% block title %}API 키 관리 - YouTubeWeb{% endblock %}
+
+{% block content %}
+<div class="auth-container" style="max-width:500px;">
+    <div class="card">
+        <h1 class="auth-title">API 키 관리</h1>
+        <small style="color: var(--text-muted); display:block; margin-bottom:1rem;">
+            여기서 설정한 값은 모든 사용자에게 반영됩니다.
+        </small>
+    </div>
+
+    <!-- ElevenLabs API 키 -->
+    <div class="card" style="margin-top:1rem;">
+        <h2 style="font-size:1.1rem; margin-bottom:0.75rem;">ElevenLabs API 키</h2>
+        <form method="post">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="elevenlabs">
+            <div class="form-group">
+                <label for="{{ el_form.elevenlabs_api_key.id_for_label }}">{{ el_form.elevenlabs_api_key.label }}</label>
+                {{ el_form.elevenlabs_api_key }}
+                {% if el_form.elevenlabs_api_key.errors %}
+                    <small style="color: var(--error)">{{ el_form.elevenlabs_api_key.errors.0 }}</small>
+                {% endif %}
+            </div>
+            <button type="submit" class="btn btn-primary" style="width:100%; margin-top:0.5rem;">API 키 저장</button>
+        </form>
+    </div>
+
+    <!-- Whisk 쿠키 -->
+    <div class="card" style="margin-top:1rem;">
+        <h2 style="font-size:1.1rem; margin-bottom:0.75rem;">Whisk 쿠키</h2>
+        <form method="post">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="whisk_cookies">
+            <div class="form-group">
+                <label for="{{ whisk_form.whisk_cookies.id_for_label }}">{{ whisk_form.whisk_cookies.label }}</label>
+                {{ whisk_form.whisk_cookies }}
+                {% if whisk_form.whisk_cookies.errors %}
+                    <small style="color: var(--error)">{{ whisk_form.whisk_cookies.errors.0 }}</small>
+                {% endif %}
+            </div>
+            <button type="submit" class="btn btn-primary" style="width:100%; margin-top:0.5rem;">쿠키 저장</button>
+        </form>
+        <small style="color: var(--text-muted); display:block; margin-top:0.5rem;">
+            whisk-cookies.json 내용을 JSON 형식으로 입력하세요.
+        </small>
+    </div>
+
+    <!-- 보이스 관리 -->
+    <div class="card" style="margin-top:1rem;">
+        <h2 style="font-size:1.1rem; margin-bottom:0.75rem;">보이스 관리</h2>
+        {% if voices %}
+        <table style="width:100%; font-size:0.9rem; margin-bottom:1rem; border-collapse:collapse;">
+            <thead>
+                <tr style="border-bottom:1px solid var(--border);">
+                    <th style="text-align:left; padding:0.4rem 0.5rem; color:var(--text-muted); font-weight:normal;">이름</th>
+                    <th style="text-align:left; padding:0.4rem 0.5rem; color:var(--text-muted); font-weight:normal;">Voice ID</th>
+                    <th style="width:50px;"></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for voice in voices %}
+                <tr style="border-bottom:1px solid var(--border);">
+                    <td style="padding:0.4rem 0.5rem;">{{ voice.name }}</td>
+                    <td style="padding:0.4rem 0.5rem; color:var(--text-muted); font-family:monospace; font-size:0.8rem;">{{ voice.voice_id }}</td>
+                    <td style="padding:0.4rem 0.5rem;">
+                        <form method="post" action="{% url 'accounts:voice_delete' voice.pk %}" style="display:inline;"
+                              onsubmit="return confirm('이 보이스를 삭제하시겠습니까?');">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-sm" style="color:var(--error); border-color:var(--error); padding:0.15rem 0.4rem; font-size:0.75rem;">삭제</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p style="color:var(--text-muted); font-size:0.85rem; margin-bottom:0.75rem;">등록된 보이스가 없습니다.</p>
+        {% endif %}
+        <form method="post" action="{% url 'accounts:voice_add' %}" style="display:flex; gap:0.5rem; align-items:flex-end;">
+            {% csrf_token %}
+            <div style="flex:1;">
+                <label style="font-size:0.8rem; color:var(--text-muted);">Voice ID</label>
+                {{ voice_form.voice_id }}
+            </div>
+            <div style="flex:1;">
+                <label style="font-size:0.8rem; color:var(--text-muted);">이름</label>
+                {{ voice_form.name }}
+            </div>
+            <button type="submit" class="btn btn-sm btn-primary" style="margin-bottom:0; white-space:nowrap;">추가</button>
+        </form>
+    </div>
+
+    <!-- 모델 관리 -->
+    <div class="card" style="margin-top:1rem;">
+        <h2 style="font-size:1.1rem; margin-bottom:0.75rem;">모델 관리</h2>
+        {% if models %}
+        <table style="width:100%; font-size:0.9rem; margin-bottom:1rem; border-collapse:collapse;">
+            <thead>
+                <tr style="border-bottom:1px solid var(--border);">
+                    <th style="text-align:left; padding:0.4rem 0.5rem; color:var(--text-muted); font-weight:normal;">이름</th>
+                    <th style="text-align:left; padding:0.4rem 0.5rem; color:var(--text-muted); font-weight:normal;">Model ID</th>
+                    <th style="text-align:center; padding:0.4rem 0.5rem; color:var(--text-muted); font-weight:normal;">기본</th>
+                    <th style="width:50px;"></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for model in models %}
+                <tr style="border-bottom:1px solid var(--border);">
+                    <td style="padding:0.4rem 0.5rem;">{{ model.name }}</td>
+                    <td style="padding:0.4rem 0.5rem; color:var(--text-muted); font-family:monospace; font-size:0.8rem;">{{ model.model_id }}</td>
+                    <td style="padding:0.4rem 0.5rem; text-align:center;">{% if model.is_default %}*{% endif %}</td>
+                    <td style="padding:0.4rem 0.5rem;">
+                        <form method="post" action="{% url 'accounts:model_delete' model.pk %}" style="display:inline;"
+                              onsubmit="return confirm('이 모델을 삭제하시겠습니까?');">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-sm" style="color:var(--error); border-color:var(--error); padding:0.15rem 0.4rem; font-size:0.75rem;">삭제</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p style="color:var(--text-muted); font-size:0.85rem; margin-bottom:0.75rem;">등록된 모델이 없습니다.</p>
+        {% endif %}
+        <form method="post" action="{% url 'accounts:model_add' %}" style="display:flex; gap:0.5rem; align-items:flex-end;">
+            {% csrf_token %}
+            <div style="flex:1;">
+                <label style="font-size:0.8rem; color:var(--text-muted);">Model ID</label>
+                {{ model_form.model_id }}
+            </div>
+            <div style="flex:1;">
+                <label style="font-size:0.8rem; color:var(--text-muted);">이름</label>
+                {{ model_form.name }}
+            </div>
+            <div style="display:flex; align-items:center; gap:0.3rem; padding-bottom:0.2rem;">
+                {{ model_form.is_default }}
+                <label style="font-size:0.8rem; color:var(--text-muted); margin:0;">기본</label>
+            </div>
+            <button type="submit" class="btn btn-sm btn-primary" style="margin-bottom:0; white-space:nowrap;">추가</button>
+        </form>
+    </div>
+
+    <!-- Claude Code 연동 -->
+    <div class="card" style="margin-top:1rem;">
+        <h2 style="font-size:1.1rem; margin-bottom:0.75rem;">Claude Code 연동</h2>
+        {% if claude_configured %}
+            <p style="color:var(--success); font-size:0.9rem; margin-bottom:0.75rem;">연결됨 (모든 사용자 공유)</p>
+            <form method="post" action="{% url 'accounts:disconnect_claude' %}"
+                  onsubmit="return confirm('Claude Code 연동을 해제하시겠습니까? 모든 사용자에게 영향을 줍니다.');">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-sm" style="color:var(--warning); border-color:var(--warning);">연동 해제</button>
+            </form>
+        {% else %}
+            <p style="color:var(--text-muted); font-size:0.9rem; margin-bottom:0.75rem;">연결 안됨</p>
+            <a href="{% url 'accounts:claude_auth' %}" class="btn btn-sm btn-primary">Claude 연결</a>
+        {% endif %}
+    </div>
+
+    <p class="auth-link" style="margin-top:1rem;">
+        <a href="{% url 'accounts:settings' %}">설정으로 돌아가기</a>
+    </p>
+</div>
+{% endblock %}

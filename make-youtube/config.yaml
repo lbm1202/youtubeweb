@@ -1,0 +1,64 @@
+# YouTube 자동화 설정
+
+# 이미지 검증 설정
+validation:
+  enabled: false             # 검증 온오프 (나중에 true로 변경)
+  threshold: 6               # 재생성 기준 점수 (1-10)
+  auto_regenerate: true      # 자동 재생성 온오프
+  max_attempts: 3            # 최대 재시도 횟수
+
+# TTS 설정
+tts:
+  speed: 1.0                 # 말하기 속도 (0.7~1.5)
+  model_id: eleven_v3        # ElevenLabs 모델
+  stability: 0.5             # 안정성 (0~1, 높으면 일관됨)
+  similarity_boost: 0.75     # 원본 목소리 유사도 (0~1)
+
+# 무음 압축 설정
+silence:
+  min_silence: 0.8           # 무음 감지 최소 길이 (초)
+  target_silence: 0.2        # 압축 후 목표 무음 길이 (초)
+  silence_thresh_db: -50     # 무음 감지 임계값 (dB)
+
+# 자막 설정
+subtitle:
+  max_chars: 27              # 최대 글자 수 (파트당)
+  fps: 30                    # 프레임 스냅 기준 (capcut)
+
+# 이미지 설정 (채널.md에서 오버라이드)
+image:
+  aspect_ratio: "16:9"
+  art_style: ""              # 채널에서 정의
+  background_style: ""       # 채널에서 정의
+  color_palette: ""          # 채널에서 정의
+  banned_elements:           # 프롬프트 끝에 "no {element}" 추가
+    - text
+    - letters
+    - words
+    - numbers
+    - charts
+    - graphs
+
+# Whisk 설정 (이미지 생성)
+whisk:
+  max_concurrent: 3          # 동시 최대 요청 수
+  min_delay: 1.0             # 최소 딜레이 (초)
+  max_delay: 3.0             # 최대 딜레이 (초)
+  max_retries: 2             # 실패 시 재시도 횟수
+  default_aspect_ratio: "16:9"
+  default_model: "imagen_3_5"
+
+# I2V 설정 (Image to Video)
+i2v:
+  enabled: true              # I2V 사용 여부
+  provider: whisk            # whisk / kling
+  max_scenes: 5              # 영상당 최대 I2V 씬 수 (비용 관리)
+
+  whisk:                     # Whisk Veo 사용 시
+    model: "veo_2"
+    duration: 4              # 기본 영상 길이 (초)
+
+  kling:                     # Kling 사용 시
+    quality: pro             # standard (720p) / pro (1080p) / master
+    duration: 5              # 기본 영상 길이 (초)
+    # api_key는 .env에 KLING_API_KEY로 설정

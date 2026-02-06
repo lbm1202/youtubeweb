@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+
+{% block title %}Claude Code 연결 - YouTubeWeb{% endblock %}
+
+{% block content %}
+<div class="auth-container">
+    <div class="card">
+        <h1 class="auth-title">Claude Code 연결</h1>
+
+        {% if already_configured %}
+            <p style="text-align:center; color: var(--success);">Claude Code가 이미 연결되어 있습니다 (모든 사용자 공유).</p>
+            <a href="{% url 'projects:list' %}" class="btn btn-primary" style="width:100%; margin-top:1rem; text-align:center; display:block;">프로젝트로 이동</a>
+
+        {% elif code_submitted %}
+            <p style="text-align:center; color: var(--accent);">인증 코드를 전송했습니다. 확인 중...</p>
+            <div id="auth-check" style="margin-top:1rem; text-align:center; color: var(--text-muted);">
+                인증 확인중...
+            </div>
+            <script>
+                setInterval(async () => {
+                    const res = await fetch('{% url "accounts:claude_auth_check" %}');
+                    const data = await res.json();
+                    if (data.authenticated) {
+                        document.getElementById('auth-check').innerHTML =
+                            '<span style="color: var(--success)">연결 완료!</span>';
+                        setTimeout(() => window.location.href = '{% url "projects:list" %}', 1000);
+                    }
+                }, 3000);
+            </script>
+
+        {% elif auth_url %}
+            <div style="margin-bottom:1.5rem; color: var(--text-secondary); line-height:1.8;">
+                <p><strong>1단계:</strong> 아래 버튼을 클릭하여 Claude.ai에 로그인하세요.</p>
+            </div>
+            <a href="{{ auth_url }}" target="_blank" class="btn btn-primary" style="width:100%; text-align:center; display:block;">
+                Claude.ai에서 로그인
+            </a>
+
+            <div style="margin-top:2rem; margin-bottom:1rem; color: var(--text-secondary); line-height:1.8;">
+                <p><strong>2단계:</strong> 로그인 후 표시되는 인증 코드를 아래에 붙여넣으세요.</p>
+            </div>
+            <form method="post" style="display:flex; gap:0.5rem;">
+                {% csrf_token %}
+                <input type="text" name="code" class="form-input" placeholder="인증 코드 붙여넣기..." autocomplete="off" required>
+                <button type="submit" class="btn btn-primary">확인</button>
+            </form>
+
+            <div id="auth-check" style="margin-top:1.5rem; text-align:center; color: var(--text-muted);">
+                인증 대기중...
+            </div>
+            <script>
+                setInterval(async () => {
+                    const res = await fetch('{% url "accounts:claude_auth_check" %}');
+                    const data = await res.json();
+                    if (data.authenticated) {
+                        document.getElementById('auth-check').innerHTML =
+                            '<span style="color: var(--success)">연결 완료!</span>';
+                        setTimeout(() => window.location.href = '{% url "projects:list" %}', 1000);
+                    }
+                }, 3000);
+            </script>
+
+        {% elif error %}
+            <p style="color: var(--error); margin-bottom:1rem;">{{ error }}</p>
+            <a href="{% url 'accounts:claude_auth' %}?start=1" class="btn" style="width:100%; text-align:center; display:block;">다시 시도</a>
+
+        {% else %}
+            <p style="margin-bottom:1rem; color: var(--text-secondary); line-height:1.8;">
+                관리자 Claude Code를 연결하면 모든 사용자가 채팅에서 Claude를 사용할 수 있습니다.<br>
+                관리자의 Claude 구독 계정으로 인증합니다.
+            </p>
+            <a href="{% url 'accounts:claude_auth' %}?start=1" class="btn btn-primary" style="width:100%; text-align:center; display:block;">연결 시작</a>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

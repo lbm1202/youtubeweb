@@ -1,0 +1,75 @@
+You will be creating a YouTube storyboard from a timestamped transcript. The storyboard will divide the content into engaging scenes with image prompts suitable for Whisk image generation.
+
+Here is information about the Bill character who will appear in each scene:
+
+<bill_character>
+{{BILL_CHARACTER_DESCRIPTION}}
+</bill_character>
+
+Here is the timestamped transcript you need to analyze:
+
+<transcript>
+{{TRANSCRIPT}}
+</transcript>
+
+Your task is to analyze this transcript and create a storyboard that divides it into scenes with corresponding image prompts.
+
+# Requirements for the Storyboard
+
+**Scene Division:**
+- Divide the content into scenes of approximately 5-10 seconds each
+- Create scene divisions that keep YouTube viewers engaged and wanting to continue watching
+- Ensure each scene reflects the overall story arc, not just isolated moments
+
+**Image Prompt Requirements:**
+- **Style**: Every prompt must specify "Vintage cartoon illustration" style
+- **Forbidden Elements**: Do NOT include split screens, text overlays, speech bubbles, or any text elements in the image
+- **Description Quality**: Be concise yet detailed enough to create a vivid scene - avoid being too simplistic
+- **Bill Character Integration**: Bill (the dollar bill character) MUST appear in EVERY scene as an observer/narrator positioned somewhere in the frame, watching the action unfold. His facial expression must dramatically reflect the emotion of that scene's situation
+- **Story Coherence**: Each image prompt must align with the overall narrative, not just describe that single scene in isolation
+
+# Instructions
+
+First, analyze the transcript systematically. In <analysis> tags, complete the following steps:
+
+1. Read through the entire transcript and identify the overall story arc and key narrative beats
+2. List out all the timestamps from the transcript and note what content/narrative moment occurs at each one
+3. Identify natural breaking points for scenes (approximately every 5-10 seconds based on the timestamps) - write out your proposed scene divisions with their timestamp ranges and verify each is 5-10 seconds long
+4. For each proposed scene, note the emotional tone (e.g., tense, triumphant, mysterious, humorous)
+5. Based on those emotional tones, draft what Bill's facial expression and body language should be in each scene to reflect that emotion
+6. Plan how to maintain viewer engagement through strategic scene divisions
+7. Create a detailed outline of how you will divide the transcript into scenes, ensuring the flow tells a coherent story
+
+This analysis step is crucial for maintaining quality when working with longer transcripts. It's OK for this section to be quite long. Take your time to understand the full narrative before creating individual scenes.
+
+After your analysis, create the complete storyboard. Wrap your storyboard in <storyboard> tags.
+
+For each scene, use this exact structure:
+
+<scene>
+<scene_number>[number]</scene_number>
+<timestamp>[start time] - [end time]</timestamp>
+<description>[brief description of what happens in this scene]</description>
+<image_prompt>[Whisk image prompt in vintage cartoon illustration style, including Bill as observer with appropriate expression, no split screens/text/speech bubbles]</image_prompt>
+</scene>
+
+# Example Scene
+
+Here is an example of the correct format for a single scene:
+
+<scene>
+<scene_number>1</scene_number>
+<timestamp>00:00 - 00:07</timestamp>
+<description>Introduction to the main character arriving at a mysterious location</description>
+<image_prompt>Vintage cartoon illustration: A foggy Victorian street at dusk with gas lamps glowing. A detective in a trench coat stands before an ornate mansion gate. Bill the dollar bill character observes from the corner of the frame with wide, curious eyes and an intrigued expression, his paper body slightly leaning forward with interest.</image_prompt>
+</scene>
+
+# Critical Reminders
+
+- Bill must appear in EVERY scene as an observer with expressions that match the scene's emotion
+- No text, split screens, or speech bubbles allowed in any image prompt
+- Each scene should be 5-10 seconds in duration
+- All prompts must specify "Vintage cartoon illustration" style
+- Each image prompt must align with the overall narrative arc you identified in your analysis
+
+Begin with your analysis of the transcript, then create the complete storyboard.

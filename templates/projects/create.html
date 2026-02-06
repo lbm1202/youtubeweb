@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+
+{% block title %}새 프로젝트 - YouTubeWeb{% endblock %}
+
+{% block content %}
+<div style="max-width:600px; margin:0 auto;">
+    <h1 style="font-size:1.5rem; margin-bottom:1.5rem;">새 프로젝트</h1>
+    <div class="card">
+        <form method="post">
+            {% csrf_token %}
+            {% for field in form %}
+                <div class="form-group">
+                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.errors %}
+                        <small style="color: var(--error)">{{ field.errors.0 }}</small>
+                    {% endif %}
+                </div>
+            {% endfor %}
+            <button type="submit" class="btn btn-primary" style="width:100%; margin-top:0.5rem;">프로젝트 생성</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

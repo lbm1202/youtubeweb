@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+
+{% block title %}{{ project.title }} - YouTubeWeb{% endblock %}
+
+{% block content %}
+<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.5rem;">
+    <h1 style="font-size:1.5rem;">{{ project.title }}</h1>
+    <div style="display:flex; gap:0.5rem;">
+        <a href="{% url 'chat:room' project.id %}" class="btn btn-primary">채팅 열기</a>
+        <a href="{% url 'projects:list' %}" class="btn">목록으로</a>
+    </div>
+</div>
+
+{% if storyboards %}
+<div class="card" style="margin-bottom:1rem;">
+    <h2 class="card-title">스토리보드</h2>
+    {% for sb in storyboards %}
+        <div style="display:flex; justify-content:space-between; align-items:center; padding:0.5rem 0; {% if not forloop.last %}border-bottom:1px solid var(--border-color, #eee);{% endif %}">
+            <div>
+                <strong>{{ sb.channel }}</strong> / {{ sb.title }}
+            </div>
+            <a href="{{ sb.url }}" class="btn btn-primary btn-sm">스토리보드 보기</a>
+        </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<div class="card">
+    <h2 class="card-title">파일</h2>
+    {% if files %}
+        <div class="file-tree">
+            {% for item in files %}
+                {% include "projects/_file_item.html" with item=item project=project %}
+            {% endfor %}
+        </div>
+    {% else %}
+        <p style="color: var(--text-muted);">아직 생성된 파일이 없습니다.</p>
+    {% endif %}
+</div>
+{% endblock %}

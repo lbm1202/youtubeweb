@@ -1,0 +1,41 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg-info/
+.eggs/
+
+# Virtual environment
+.venv/
+venv/
+ENV/
+
+# Django
+db.sqlite3
+*.log
+debug.log
+staticfiles/
+media/
+
+# Environment variables
+.env
+.env.local
+.env.production
+
+# User workspaces (contains sensitive data)
+workspaces/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# macOS
+.DS_Store
+
+# Secrets
+*.pem
+*.key
